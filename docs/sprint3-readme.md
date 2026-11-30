@@ -17,13 +17,29 @@ reduciendo el desperdicio de comida y el tiempo invertido en planificar la compr
 ## Historias planificadas
 
 - HU 4.1 Añadir y quitar productos de la despensa virtual (3) · `despensa.spec.js`
-- HU 4.2 Recibir sugerencias de recetas basadas en los productos de la despensa (5)
-- HU 5.1 Generar lista de la compra automática desde el menú (5)
-- HU 5.2 Marcar/tachar ingredientes de la lista (3)
-- HU 5.3 Compartir lista de la compra (WhatsApp/Email) (3)
-- HU 5.4 Añadir productos manuales a la lista de la compra (3)
+- HU 4.2 Recibir sugerencias de recetas basadas en los productos de la despensa (5) · `recetas.spec.js`
+- HU 5.1 Generar lista de la compra automática desde el menú (5) · `compra.spec.js`
+- HU 5.2 Marcar/tachar ingredientes de la lista (3) · `compra.spec.js`. Se reestimó de 2 a 3
+  puntos al ver que había que guardar en el backend qué productos están marcados.
+- HU 5.3 Compartir lista de la compra (WhatsApp/Email) (3) · `compra.spec.js`
+- HU 5.4 Añadir productos manuales a la lista de la compra (3) · `compra.spec.js`. Historia
+  nueva: completa la gestión de la lista y aprovecha el aumento de capacidad del equipo.
 
-22 puntos en total.
+22 puntos en total, todos terminados.
+
+### Fuera del producto final (Won't have)
+
+Con MoSCoW y la matriz Impacto-Esfuerzo trazamos la línea de release. Estas historias quedan
+fuera de la versión final:
+
+- HU 6.1 Exportar el plan nutricional en PDF (5)
+- HU 4.3 Notificaciones de caducidad de los productos de la despensa (5)
+- HU 6.2 Escáner de código de barras (8)
+
+Necesitan dependencias externas (generación de PDF, notificaciones, cámara y una base de datos de
+códigos de barras) o un esfuerzo que ponía en riesgo una entrega estable en el último Sprint.
+Ninguna forma parte de las interfaces pactadas con otros equipos, así que descartarlas no deja a
+nadie sin un dato que esperaba.
 
 ### Planificación por velocidad histórica
 
@@ -34,7 +50,7 @@ El enunciado del Sprint 3 pide partir de la velocidad del Sprint 2 y comprometer
 | ---- | ------ |
 | Velocidad del Sprint 2 (entregado) | 17 |
 | Mínimo a comprometer (17 × 1,10 = 18,7) | 19 |
-| **Comprometido en el Sprint 3** | **22** (+29 % sobre el Sprint 2) |
+| **Comprometido en el Sprint 3** | **22** (+29,4 % sobre el Sprint 2) |
 
 - Ninguna historia pasa de 8 puntos: las mayores (HU 4.2 y HU 5.1) valen 5, así que no hace
   falta dividir ninguna.
@@ -46,10 +62,20 @@ El enunciado del Sprint 3 pide partir de la velocidad del Sprint 2 y comprometer
 ## Tests E2E
 
 - HU 4.1: 3 criterios de aceptación (`despensa.spec.js`)
+- HU 4.2: 3 criterios de aceptación (`recetas.spec.js`)
 - HU 5.1: 3 criterios de aceptación (`compra.spec.js`)
 - HU 5.2: 4 criterios de aceptación (`compra.spec.js`)
 - HU 5.3: 4 criterios de aceptación (`compra.spec.js`)
 - HU 5.4: 4 criterios de aceptación (`compra.spec.js`)
+
+En total, la batería completa tiene 48 tests (21 de ellos del Sprint 3).
+
+La HU 4.2 cubre que, con productos en la despensa, aparecen las recetas que los
+usan ordenadas por los ingredientes que ya se tienen, con los que faltan
+marcados; que al añadir o quitar un producto las sugerencias cambian al momento
+y que sin productos que encajen se muestra el aviso; y que no se sugieren
+recetas con alérgenos del perfil o incompatibles con su dieta (ni en la pantalla
+ni en la API), con `404` para un usuario inexistente.
 
 La HU 5.1 cubre que la pestaña "Compra" muestra los alimentos del menú semanal
 agrupados, con las veces que aparece cada uno ("2 veces", "1 vez"), que con el
@@ -93,6 +119,16 @@ La pestaña **Despensa** permite al usuario consultar las existencias que tiene 
 ingredientes indicando nombre, cantidad y unidad (`g`, `kg`, `ml`, `l` o `unidades`) —sumando la
 cantidad automáticamente si el producto ya figuraba con la misma unidad—, y reducir o eliminar
 productos del inventario con actualización inmediata tanto en la interfaz como en el backend.
+
+### HU 4.2 · Recibir sugerencias de recetas basadas en los productos de la despensa
+
+Debajo del inventario, en la pestaña **Despensa**, aparece "Recetas con lo que tienes". E6 cruza
+los productos de la despensa con su recetario (`mock_recetas.json`) y muestra las recetas que
+usan al menos uno, primero las que aprovechan más de lo que ya hay. Cada receta indica cuántos
+ingredientes tienes, cuáles faltan, el tiempo y los pasos. Aquí entra el perfil de E1: se
+descartan las recetas con alguno de tus alérgenos o que no encajan con tu dieta, la misma regla
+que bloquea alimentos en el catálogo (HU 3.4). Si E1 no responde, la API devuelve `503`. Las
+sugerencias se recalculan al añadir o quitar un producto (`GET /api/pantry/{userId}/recipes`).
 
 ### HU 5.1 · Generar lista de la compra automática desde el menú
 
@@ -144,21 +180,19 @@ mano. No se admiten nombres vacíos, de más de 60 caracteres ni productos que
 ya estén en la lista (sin distinguir mayúsculas ni tildes); en ese caso se
 muestra el motivo. Se guardan en `mock_shopping_lists.json` (`manualItems`).
 
-## Pendiente al cerrar este Sprint
+## Diagramas
 
-- [ ] Actualizar `diagrams/01-flujo-aplicacion.puml` con los componentes y endpoints nuevos
-      (despensa, recetas, lista de la compra) y volver a renderizar el PNG.
-- [ ] Decidir si el diagrama de procesos funcionales (`diagrams/02-...`) necesita una versión
-      nueva para el flujo de HU 4.x/5.x, o si el de bloqueo de alérgenos sigue vigente tal cual
-      junto a uno nuevo.
-- [ ] Mover estas historias a "Historias implementadas" con su descripción, siguiendo el
-      formato de `docs/sprint2-readme.md`.
-- [ ] Actualizar el recuento de tests E2E.
-- [ ] Capturas: las de `docs/assets/` se quitaron del repositorio porque mostraban la interfaz
-      antigua. Si se quieren en la documentación final, añadir a `e2e/tests/screenshots.spec.ts` las
-      pestañas Despensa y Compra y regenerarlas con `cd e2e && npm run screenshots`.
-- [ ] HU 4.2: su rama sale de `main` actualizado y su PR va contra `main` (ver la Definition of
-      Done del README).
+- [`01-flujo-aplicacion`](../diagrams/01-flujo-aplicacion.puml): flujo de la versión final,
+  de las pestañas del frontend a las rutas, servicios y ficheros `mocks/` del backend. Muestra
+  cómo E6 lee el perfil de E1 (`findUser` sobre `mock_usuarios.json`) y qué responde si falla
+  (`503`) o si el usuario no está (`404`).
+- [`02-proceso-funcional-bloqueo-alergenos`](../diagrams/02-proceso-funcional-bloqueo-alergenos.puml):
+  la regla de bloqueo de alérgenos del Sprint 2, que sigue vigente y ahora también filtra las
+  recetas de la HU 4.2.
+- [`03-proceso-integracion-sprint3`](../diagrams/03-proceso-integracion-sprint3.puml): proceso
+  e integración del Sprint 3 (HU 4.1, 4.2, 5.1–5.4), con el punto en el que se lee el JSON de E1 y
+  los caminos alternativos: `503` si falla, `404` si llega vacío y valores por defecto
+  (`allergies = []`, `dietType = "omnivore"`) si el perfil llega incompleto.
 
 ## Mejoras de interfaz
 

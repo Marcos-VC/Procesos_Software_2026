@@ -64,7 +64,7 @@ cd e2e && npm run test:ui                   # interfaz visual de Playwright
 cd e2e && npm run screenshots               # regenera docs/assets/sprint*/*.png
 ```
 
-**Tests E2E** (`e2e/tests/`, Playwright): un fichero por área (catálogo, alérgenos, perfil, menú, despensa y compra; 45 tests) y un test por criterio de aceptación, nombrado con él (por ejemplo, `HU 1.1 › AC2`).
+**Tests E2E** (`e2e/tests/`, Playwright): un fichero por área (catálogo, alérgenos, perfil, menú, despensa, recetas y compra; 48 tests) y un test por criterio de aceptación, nombrado con él (por ejemplo, `HU 1.1 › AC2`).
 Cada test abre la app en un navegador real, hace lo que haría una persona y comprueba lo que se ve y lo que se guarda en la API; los pasos van comentados como Dado / Cuando / Entonces.
 Arrancan su propio backend (:3100) y frontend (:5174) sobre una copia temporal de `mocks/`, así que no modifican los datos del repositorio.
 
@@ -146,6 +146,7 @@ Para alimentar el dashboard analítico y de seguimiento de hábitos, E6 presenta
 | POST   | `/api/pantry/{userId}`                    | Añade un producto `{ name, quantity, unit }` o suma su cantidad si ya existe en la despensa (HU 4.1)                                            |
 | PUT    | `/api/pantry/{userId}/{itemId}`           | Actualiza la cantidad (`quantity`) o unidad (`unit`) de un producto de la despensa (HU 4.1)                                                     |
 | DELETE | `/api/pantry/{userId}/{itemId}`           | Elimina un producto de la despensa virtual del usuario (HU 4.1)                                                                                 |
+| GET    | `/api/pantry/{userId}/recipes`            | Recetas sugeridas con los productos de la despensa (HU 4.2): `[{ id, name, minutes, steps, ingredients: [{ name, available }], availableCount, totalCount }]`, ordenadas por la proporción de ingredientes que ya tiene; excluye las que llevan alérgenos del perfil o no encajan con su dieta. `404` si el usuario no existe |
 
 ---
 

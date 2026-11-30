@@ -1,6 +1,7 @@
 import {
   addPantryItem,
   getPantry,
+  getRecipeSuggestions,
   removePantryItem,
   updatePantryItem,
 } from "../services/pantryService.js";
@@ -27,3 +28,7 @@ export async function deletePantryItem(request, response) {
   response.json(await removePantryItem(userId, itemId));
 }
 
+// GET /api/pantry/:userId/recipes: recetas sugeridas con los productos de la despensa (HU 4.2).
+export async function getPantryRecipes(request, response) {
+  response.json(await getRecipeSuggestions(request.params.userId));
+}

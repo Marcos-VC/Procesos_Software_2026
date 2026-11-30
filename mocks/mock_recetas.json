@@ -1,0 +1,74 @@
+[
+  {
+    "id": "bacf3851-a643-4329-a5a6-332ecdbb5c03",
+    "name": "Arroz con pollo",
+    "minutes": 40,
+    "ingredients": ["Arroz integral", "Pechuga de pollo", "Cebolla", "Tomate"],
+    "steps": "Sofríe la cebolla y el pollo troceado, añade el tomate y el arroz con el doble de agua y cuécelo 25 minutos.",
+    "allergens": [],
+    "suitableFor": ["omnivore"]
+  },
+  {
+    "id": "76d5c5c7-3674-4f48-90f6-2db12495f62a",
+    "name": "Tortilla de patatas",
+    "minutes": 30,
+    "ingredients": ["Huevos", "Patatas", "Cebolla"],
+    "steps": "Pocha las patatas con la cebolla, mézclalas con los huevos batidos y cuaja la tortilla por los dos lados.",
+    "allergens": ["huevo"],
+    "suitableFor": ["omnivore", "vegetarian", "pescatarian"]
+  },
+  {
+    "id": "7e793372-981b-4c93-8e26-2aacfce8a484",
+    "name": "Pollo empanado",
+    "minutes": 25,
+    "ingredients": ["Pechuga de pollo", "Huevos", "Pan rallado"],
+    "steps": "Pasa los filetes de pollo por huevo batido y pan rallado y fríelos hasta que se doren.",
+    "allergens": ["gluten", "huevo"],
+    "suitableFor": ["omnivore"]
+  },
+  {
+    "id": "3df51b8a-2465-4644-8510-04a38e479d4f",
+    "name": "Crepes de leche",
+    "minutes": 20,
+    "ingredients": ["Huevos", "Leche", "Harina de trigo"],
+    "steps": "Bate los huevos con la leche y la harina y haz las crepes finas en una sartén antiadherente.",
+    "allergens": ["gluten", "huevo", "lactosa"],
+    "suitableFor": ["omnivore", "vegetarian", "pescatarian"]
+  },
+  {
+    "id": "db1b1afd-7621-4479-b005-4e3ecd1b870c",
+    "name": "Arroz con verduras",
+    "minutes": 35,
+    "ingredients": ["Arroz integral", "Cebolla", "Tomate", "Pimiento"],
+    "steps": "Sofríe las verduras picadas y cuece el arroz con ellas en el doble de agua durante 25 minutos.",
+    "allergens": [],
+    "suitableFor": ["omnivore", "vegetarian", "vegan", "pescatarian"]
+  },
+  {
+    "id": "ee0ea171-cf8c-4f6e-b139-396892bae513",
+    "name": "Ensalada de atún y arroz",
+    "minutes": 25,
+    "ingredients": ["Arroz integral", "Atún", "Tomate"],
+    "steps": "Cuece el arroz y déjalo enfriar, y mézclalo con el atún escurrido y el tomate en dados.",
+    "allergens": ["pescado"],
+    "suitableFor": ["omnivore", "pescatarian"]
+  },
+  {
+    "id": "ef0f4955-fef9-459d-9933-52f57a45174f",
+    "name": "Pollo al horno con patatas",
+    "minutes": 50,
+    "ingredients": ["Pechuga de pollo", "Patatas", "Cebolla"],
+    "steps": "Coloca el pollo sobre las patatas y la cebolla en rodajas y hornea 40 minutos a 190 grados.",
+    "allergens": [],
+    "suitableFor": ["omnivore"]
+  },
+  {
+    "id": "8ab47d51-4f85-431a-9fea-0212f6072cfc",
+    "name": "Ensalada de garbanzos",
+    "minutes": 15,
+    "ingredients": ["Garbanzos", "Tomate", "Cebolla", "Pimiento"],
+    "steps": "Pica las verduras, mézclalas con los garbanzos cocidos y aliña con aceite y sal.",
+    "allergens": [],
+    "suitableFor": ["omnivore", "vegetarian", "vegan", "pescatarian"]
+  }
+]

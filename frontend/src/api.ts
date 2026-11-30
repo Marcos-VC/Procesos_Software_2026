@@ -10,6 +10,7 @@ import type {
   NewPantryItem,
   PantryItem,
   ProfileChanges,
+  RecipeSuggestion,
   ShoppingItem,
   UserProfile,
   WeekDays,
@@ -99,6 +100,8 @@ export const api = {
     itemId: string,
     changes: { quantity: number; unit?: string },
   ) => sendJson<PantryItem>("PUT", `/api/pantry/${userId}/${itemId}`, changes),
+  getRecipeSuggestions: (userId: string) =>
+    request<RecipeSuggestion[]>(`/api/pantry/${userId}/recipes`),
   deletePantryItem: (userId: string, itemId: string) =>
     request<{ deleted: boolean; id: string }>(`/api/pantry/${userId}/${itemId}`, {
       method: "DELETE",
