@@ -33,7 +33,16 @@ export async function findUser(userId) {
   if (!user) {
     throw new HttpError(404, "Usuario no encontrado");
   }
-  return user;
+  // Perfil incompleto de E1 (sin restricciones, alergias o dieta): valores por defecto en vez de un 500.
+  const restrictions = user.medicalRestrictions ?? {};
+  return {
+    ...user,
+    medicalRestrictions: {
+      ...restrictions,
+      allergies: Array.isArray(restrictions.allergies) ? restrictions.allergies : [],
+      dietType: restrictions.dietType || "omnivore",
+    },
+  };
 }
 
 export function getAllergenCatalog() {

@@ -6,26 +6,29 @@ start
 :Marca la alergia "Lactosa" en el selector de alergias;
 :Pulsa "Guardar cambios"
 (PUT /api/users/{userId}/allergies);
+:Usuario va a la pestaña "Menú";
 :<back:LightBlue>[PUNTO DE INYECCIÓN]
-El backend lee mocks/mock_usuarios.json
-(simulación del perfil de E1) para resolver
-al usuario en esta y cada petición siguiente;
-if (¿El JSON de E1 falla, está\ncorrupto o no es un array válido?) then (sí)
+Al abrir la pestaña la app pide GET /api/foods?userId=
+y GET /api/menus/{userId}. Cada petición resuelve al usuario
+con findUser, que lee mocks/mock_usuarios.json
+(simulación del perfil de E1). Lo mismo ocurre
+al pulsar "Guardar menú";
+if (¿El JSON de E1 falla, está vacío,\ncorrupto o no es un array válido?) then (sí)
   :<back:Orange>Backend responde 503
-  "servicio de perfiles de E1 no disponible";
+  "El servicio de perfiles de usuario (Equipo 1)
+  no está disponible." (o "formato inválido");
   :Frontend muestra el error real en pantalla;
   stop
 else (no)
 endif
-:Usuario va a la pestaña "Menú";
-:Abre el selector "Añadir alimento" en una comida;
 :<back:LightBlue>[PUNTO DE INYECCIÓN]
-GET /api/foods?userId= marca cada alimento
-con blocked/blockedBy según las alergias
-leídas del perfil del usuario;
+Con el perfil leído, GET /api/foods?userId= marca
+cada alimento con blocked/blockedBy según
+las alergias del usuario;
+:Abre el selector "Añadir alimento" en una comida;
 if (¿El alimento elegido contiene\nun alérgeno del perfil?) then (sí)
-  :El botón aparece "⚠ bloqueado" y
-  deshabilitado: no se puede añadir;
+  :El botón aparece deshabilitado con la etiqueta
+  "bloqueado": no se puede añadir;
 else (no)
   :El alimento se añade al menú
   (solo en memoria, todavía sin guardar);

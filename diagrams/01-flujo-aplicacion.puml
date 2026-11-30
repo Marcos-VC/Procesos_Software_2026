@@ -1,101 +1,97 @@
 @startuml 01-flujo-aplicacion
-title HexaHealth - E6 Gestor Nutricional y Catálogo de Alimentos\nFlujo Frontend -> Backend -> Mocks (Sprint 2)
+!pragma layout smetana
+title HexaHealth - E6 Gestor Nutricional y Catálogo de Alimentos\nFlujo Frontend -> Backend -> Mocks (Sprint 3 · versión final)
 
 skinparam componentStyle rectangle
-skinparam wrapWidth 220
+skinparam shadowing false
+skinparam wrapWidth 240
 skinparam defaultTextAlignment left
+skinparam ArrowColor #444444
+
+' Verde = novedades del Sprint 3 · azul = camino del perfil de E1 · naranja/amarillo = fallos de E1
 
 package "Frontend (React 19 + TS + Vite)" {
-  [App.tsx\n(pestañas Catálogo / Perfil / Menú)] as AppTsx
-  [SearchBar] as SearchBar
-  [FoodList] as FoodList
-  [FoodItem] as FoodItem
-  [FoodForm\n(HU 1.3)] as FoodForm
-  [ProfileEditor] as ProfileEditor
-  [AllergySelector\n(HU 2.2)] as AllergySelector
-  [DietPreferenceSelector\n(HU 2.3)] as DietPreferenceSelector
-  [MenuBuilder\n(HU 3.1/3.2/3.3/3.4:\ncalorias, favoritos, bloqueo)] as MenuBuilder
-  [api.ts\n(cliente HTTP)] as ApiTs
+  [App.tsx\n(5 pestañas: Catálogo · Perfil · Menú ·\nDespensa · Compra)] as AppTsx
+  [Catálogo\nSearchBar · FoodList → FoodItem ·\nFoodForm (HU 1.3)] as TabCatalogo
+  [Perfil\nProfileEditor → AllergySelector (HU 2.2) ·\nDietPreferenceSelector (HU 2.3)] as TabPerfil
+  [Menú\nMenuBuilder (HU 3.1 a 3.4:\ncalorías, favoritos, bloqueo)] as TabMenu
+  [Despensa\nPantryManager (HU 4.1)] as PantryManager #DCEDC8
+  [RecipeSuggestions\n(HU 4.2, dentro de PantryManager)] as RecipeSuggestions #DCEDC8
+  [Compra\nShoppingList (HU 5.1 a 5.4: lista del menú,\nmarcar comprados, productos a mano)] as ShoppingList #DCEDC8
+  [utils/shareShoppingList.ts\n(HU 5.3: copia la lista al portapapeles\ny abre wa.me o mailto:)] as ShareUtil #DCEDC8
+  [api.ts\n(cliente HTTP único, VITE_API_URL)\nsi la API responde con error lanza\nError(message) y la pestaña lo muestra] as ApiTs
 
-  AppTsx --> SearchBar
-  AppTsx --> FoodList
-  FoodList --> FoodItem
-  AppTsx --> FoodForm
-  AppTsx --> ProfileEditor
-  ProfileEditor --> AllergySelector
-  ProfileEditor --> DietPreferenceSelector
-  AppTsx --> MenuBuilder
+  AppTsx --> TabCatalogo
+  AppTsx --> TabPerfil
+  AppTsx --> TabMenu
+  AppTsx --> PantryManager
+  AppTsx --> ShoppingList
+  PantryManager --> RecipeSuggestions : incluye
+  ShoppingList --> ShareUtil : usa
 
   AppTsx --> ApiTs
-  SearchBar --> ApiTs
-  FoodList --> ApiTs
-  FoodForm --> ApiTs
-  ProfileEditor --> ApiTs
-  MenuBuilder --> ApiTs
+  TabCatalogo --> ApiTs
+  TabPerfil --> ApiTs
+  TabMenu --> ApiTs
+  PantryManager --> ApiTs
+  ShoppingList --> ApiTs
 }
 
-package "Backend (Express 5 ESM)" {
-  package "routes" as RoutesPkg {
-    [food.js] as FoodRoute
-    [user.js] as UserRoute
-    [nutrition.js] as NutritionRoute
-    [menu.js] as MenuRoute
-  }
-  package "controllers" as ControllersPkg {
-    [foodController] as FoodController
-    [userController] as UserController
-    [nutritionController] as NutritionController
-    [menuController] as MenuController
-  }
-  package "services (reglas de negocio)" as ServicesPkg {
-    [foodService] as FoodService
-    [userService] as UserService
-    [nutritionService] as NutritionService
-    [menuService] as MenuService
-  }
-  [jsonStore.js\n(lectura/escritura atomica,\ncola de escrituras)] as JsonStore
-  [sqliteStore.js\n(preparado, SIN uso activo\nhasta Sprint 3)] as SqliteStore #LightGray
+package "Backend (Express 5 ESM · app.js monta /api y errorHandler)" {
+  ' Cada funcionalidad = ruta → controller → service (nombres reales de backend/src)
+  [Catálogo y alérgenos\nroutes/food.js → foodController → foodService\nGET /api/foods?search=&userId= (blocked/blockedBy)\nPOST /api/foods · GET /api/allergens] as FoodFeat
+  [Perfil nutricional (contrato con E1)\nroutes/user.js → userController → userService\nGET/PUT /api/users/{userId}/nutritional-profile\nPUT .../allergies · PUT .../diet-type\nfindUser(userId) lee el perfil en cada petición] as UserFeat #LightBlue
+  [Resumen diario (contrato con E2/E5)\nroutes/nutrition.js → nutritionController → nutritionService\nGET /api/nutrition/{userId}/daily-summary] as NutriFeat
+  [Menús y favoritos\nroutes/menu.js → menuController → menuService\nGET/PUT /api/menus/{userId}\nGET/POST /api/menus/favorites\nPUT rechaza con 422 los alérgenos del perfil] as MenuFeat
+  [Lista de la compra (HU 5.1 a 5.4)\nrutas en routes/menu.js → shoppingController → shoppingService\nGET /api/menus/{userId}/shopping-list\nPUT/POST/DELETE .../shopping-list/items] as ShopFeat #DCEDC8
+  [Despensa y recetas (HU 4.1 y 4.2)\nroutes/pantry.js → pantryController → pantryService\nGET/POST /api/pantry/{userId}\nPUT/DELETE /api/pantry/{userId}/{itemId}\nGET /api/pantry/{userId}/recipes (HU 4.2)] as PantryFeat #DCEDC8
 
-  FoodRoute --> FoodController
-  UserRoute --> UserController
-  NutritionRoute --> NutritionController
-  MenuRoute --> MenuController
+  [503 · E1 no disponible\nmock_usuarios.json ilegible, vacío o corrupto:\nEl servicio de perfiles de usuario (Equipo 1) no está disponible.\nNo es un array: ... devolvió datos con un formato inválido.\nLa interfaz lo muestra en un aviso,\nsin botón Reintentar] as Err503 #Orange
+  [404 · Usuario no encontrado\n(array válido, por ejemplo vacío,\nsin ese userId)] as Err404 #FFE082
 
-  FoodController --> FoodService
-  UserController --> UserService
-  NutritionController --> NutritionService
-  MenuController --> MenuService
+  [jsonStore.js\n(readJson / updateJson: escritura atómica,\ncola de escrituras, MOCKS_DIR)] as JsonStore
+  [sqliteStore.js\n(preparado, sin uso activo:\nningún controller ni service lo importa)] as SqliteStore #LightGray
 
-  FoodService --> JsonStore
-  UserService --> JsonStore
-  NutritionService --> JsonStore
-  MenuService --> JsonStore
+  ' Todas las funcionalidades resuelven primero al usuario con userService.findUser
+  FoodFeat ..> UserFeat : findUser
+  NutriFeat ..> UserFeat : findUser
+  MenuFeat ..> UserFeat : findUser
+  ShopFeat ..> UserFeat : findUser
+  PantryFeat ..> UserFeat : findUser
+
+  UserFeat ..> Err503 : lectura fallida
+  UserFeat ..> Err404 : usuario ausente
+
+  FoodFeat --> JsonStore
+  UserFeat --> JsonStore : readJson\nmock_usuarios.json
+  NutriFeat --> JsonStore
+  MenuFeat --> JsonStore
+  ShopFeat --> JsonStore
+  PantryFeat --> JsonStore
 }
 
-note right of SqliteStore
-  Ningun controller ni service lo importa todavia.
-  Conexion y CREATE TABLE ya definidos (usuarios,
-  alimentos, menus...); la migracion real desde
-  jsonStore.js queda para el Sprint 3.
-end note
-
-package "mocks/ (persistencia JSON, Sprint 1-2)" {
-  database "mock_usuarios.json\n(simula el perfil de E1)" as MockUsuarios
+package "mocks/ (persistencia en ficheros JSON, datos simulados)" {
+  database "mock_usuarios.json\n(simula el perfil de E1)" as MockUsuarios #LightBlue
   database "mock_alimentos.json" as MockAlimentos
   database "mock_alergenos.json" as MockAlergenos
   database "mock_consumo.json" as MockConsumo
   database "mock_menus.json" as MockMenus
   database "mock_menu_favorites.json" as MockFavorites
+  database "mock_despensa.json\n(HU 4.1)" as MockDespensa #DCEDC8
+  database "mock_recetas.json\n(HU 4.2: recetario de E6)" as MockRecetas #DCEDC8
+  database "mock_shopping_lists.json\n(HU 5.2 y 5.4: marcas y productos a mano)" as MockShopping #DCEDC8
 }
 
-cloud "Equipo E1\n(Gestion de Usuarios)" as E1
+cloud "Equipo E1\n(Gestión de Usuarios)" as E1
 cloud "Equipos E2 / E5" as E2E5
 
-' --- Flujo de datos: Frontend -> api.ts -> routes -> controllers -> services -> jsonStore -> mocks ---
-ApiTs <--> FoodRoute : fetch HTTP/JSON
-ApiTs <--> UserRoute : fetch HTTP/JSON
-ApiTs <--> NutritionRoute : fetch HTTP/JSON
-ApiTs <--> MenuRoute : fetch HTTP/JSON
+' --- Flujo de datos: Frontend -> api.ts -> backend -> jsonStore.js -> mocks ---
+ApiTs <--> FoodFeat : HTTP/JSON
+ApiTs <--> UserFeat : HTTP/JSON
+ApiTs <--> NutriFeat : HTTP/JSON
+ApiTs <--> MenuFeat : HTTP/JSON
+ApiTs <--> ShopFeat : HTTP/JSON
+ApiTs <--> PantryFeat : HTTP/JSON
 
 JsonStore --> MockUsuarios
 JsonStore --> MockAlimentos
@@ -103,24 +99,27 @@ JsonStore --> MockAlergenos
 JsonStore --> MockConsumo
 JsonStore --> MockMenus
 JsonStore --> MockFavorites
+JsonStore --> MockDespensa
+JsonStore --> MockRecetas
+JsonStore --> MockShopping
 
 ' --- Elementos externos ---
-E1 ..> MockUsuarios : futuro: sustituira esta\nsimulacion (Sprint 3)
-NutritionController ..> E2E5 : consumen GET /api/nutrition/{userId}/daily-summary
-
-note right of RoutesPkg
-  food.js:    GET /api/foods?search=&userId=   POST /api/foods   GET /api/allergens
-  user.js:    GET/PUT /api/users/{userId}/nutritional-profile
-              PUT /api/users/{userId}/allergies   PUT /api/users/{userId}/diet-type
-  nutrition.js: GET /api/nutrition/{userId}/daily-summary
-  menu.js:    GET/PUT /api/menus/{userId}
-              GET/POST /api/menus/favorites
-end note
+E1 ..> MockUsuarios : sin integración real:\neste mock simula\nGET /api/users/{userId}/nutritional-profile
+NutriFeat ..> E2E5 : consumen GET /api/nutrition/{userId}/daily-summary
 
 note bottom of JsonStore
   La respuesta JSON sube por las mismas capas en sentido inverso
-  (jsonStore.js -> services -> controllers -> routes -> api.ts)
+  (jsonStore.js -> service -> controller -> ruta -> api.ts)
   hasta actualizar el estado de React en el Frontend.
 end note
+
+legend right
+  |= Color |= Significado |
+  |<#DCEDC8>     | Novedades del Sprint 3 (HU 4.1 a 5.4) |
+  |<#LightBlue>     | Camino de lectura del perfil de E1 (simulado) |
+  |<#Orange>     | Fallo de E1: HTTP 503 |
+  |<#FFE082>     | Perfil de E1 vacío o sin el usuario: HTTP 404 |
+  |<#LightGray>     | Preparado, sin uso activo |
+endlegend
 
 @enduml

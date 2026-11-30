@@ -21,55 +21,51 @@ start
 :Abre HexaHealth;
 
 |E6 · HexaHealth (Frontend + Backend)|
-repeat
-  :Pide el perfil nutricional del usuario
-  (alergias, tipo de dieta, objetivo calórico);
+:Pide el perfil nutricional del usuario
+(alergias, tipo de dieta, objetivo calórico);
 
-  |E1 · Gestión de usuarios|
-  #LightBlue:<b>[PUNTO DE INTEGRACIÓN]</b>
-  GET /api/users/{userId}/nutritional-profile
-  devuelve el JSON del perfil
-  (hoy simulado en mocks/mock_usuarios.json);
-  note right
-    E6 no llama a la API real de E1:
-    lee el mock local con el mismo contrato.
-    Cada petición vuelve a leer el perfil:
-    si E1 cae a mitad de uso, se sigue
-    este mismo camino alternativo.
-  end note
+|E1 · Gestión de usuarios|
+#LightBlue:<b>[PUNTO DE INTEGRACIÓN]</b>
+GET /api/users/{userId}/nutritional-profile
+devuelve el JSON del perfil
+(hoy simulado en mocks/mock_usuarios.json);
+note right
+  E6 no llama a la API real de E1:
+  lee el mock local con el mismo contrato.
+  Cada petición vuelve a leer el perfil:
+  si E1 cae a mitad de uso, se sigue
+  este mismo camino alternativo.
+end note
 
-  |E6 · HexaHealth (Frontend + Backend)|
-  if (¿Llega un JSON legible\ncon formato válido?) then (sí)
-  else (no)
-    #Orange:<b>Camino alternativo: falla</b>
-    Sin respuesta, fichero vacío o corrupto,
-    o no es un array → HTTP 503
-    "El servicio de perfiles (E1) no está disponible";
-    :Muestra el aviso con el botón "Reintentar".
-    La despensa, el menú y la lista no se pierden:
-    son datos propios de E6;
-    |Usuario|
-    if (¿Pulsa "Reintentar"?) then (no)
-      #Orange:Se queda en la pantalla de aviso;
-      stop
-    else (sí)
-    endif
-    |E6 · HexaHealth (Frontend + Backend)|
-  endif
-repeat while (¿Falló la lectura?) is (sí, reintenta)
--> no;
+|E6 · HexaHealth (Frontend + Backend)|
+if (¿Llega un JSON legible\ncon formato válido?) then (sí)
+else (no)
+  #Orange:<b>Camino alternativo: falla</b>
+  Fichero ilegible, vacío o corrupto → HTTP 503
+  "El servicio de perfiles de usuario (Equipo 1) no está disponible."
+  Si no es un array → HTTP 503 "... devolvió datos con un formato inválido.";
+  :La app muestra ese mensaje en un aviso. No hay botón "Reintentar":
+  el perfil se queda en "Cargando..." y Menú, Despensa y Compra
+  muestran el mismo error. Los datos de E6 (despensa, menú y lista)
+  siguen intactos en sus ficheros, pero no se ven mientras E1 falle;
+  |Usuario|
+  #Orange:Para volver a intentarlo tiene que recargar la página
+  (o volver a entrar en la pestaña Menú, Despensa o Compra);
+  stop
+endif
+|E6 · HexaHealth (Frontend + Backend)|
 
-if (¿El usuario aparece en el JSON?\n(p. ej. llega [] vacío)) then (no)
+if (¿El usuario aparece en el JSON?\n(p. ej. llega un array vacío)) then (no)
   #Orange:<b>Camino alternativo: vacío</b>
   HTTP 404 "Usuario no encontrado"
   y la app muestra el error;
   stop
-elseif (¿Trae alergias y tipo de dieta?) then (no, campos vacíos o ausentes)
+elseif (¿Trae medicalRestrictions con\nallergies y dietType?) then (no, faltan campos)
   #FFE082:<b>Camino alternativo: perfil incompleto</b>
-  Usa valores por defecto:
-  allergies = [] · dietType = "omnivore"
-  y avisa "No conocemos tus alergias:
-  revisa los iconos de alérgenos";
+  findUser completa lo que falta con valores por defecto:
+  allergies = [] · dietType = "omnivore".
+  La app sigue funcionando, pero sin alergias
+  no se bloquea ningún alimento;
 else (sí)
   :Usa las alergias y la dieta del perfil;
 endif
@@ -84,38 +80,42 @@ if (¿Nombre y unidad informados\ny cantidad mayor que 0?) then (no)
   :HTTP 400 y mensaje en el formulario;
 else (sí)
   :Guarda el cambio en mocks/mock_despensa.json
-  (POST, PUT o DELETE en /api/pantry/{userId}).
+  (POST /api/pantry/{userId}, PUT o DELETE en
+  /api/pantry/{userId}/{itemId}).
   Si ya existe con la misma unidad, suma la cantidad;
 endif
 
 ' ---------------- HU 4.2 ----------------
 |Usuario|
-:<b>HU 4.2</b> Pide sugerencias de recetas;
+:<b>HU 4.2</b> Mira "Recetas con lo que tienes"
+bajo su despensa (se recalculan solas al cambiarla:
+GET /api/pantry/{userId}/recipes);
 |E6 · HexaHealth (Frontend + Backend)|
 :Cruza los productos de la despensa
-con el recetario de E6;
+con el recetario de E6 (mocks/mock_recetas.json);
 :Descarta las recetas con alérgenos del perfil
 o incompatibles con su dieta <b>(datos de E1)</b>;
 if (¿Alguna receta aprovecha\nla despensa?) then (no)
-  :Muestra "No hay recetas con tus productos";
+  :Muestra "No hay recetas con tus productos.
+  Añade más ingredientes a tu despensa.";
 else (sí)
-  :Muestra las recetas ordenadas por
-  ingredientes que ya tiene y lo que le falta;
+  :Muestra las recetas ordenadas por los
+  ingredientes que ya tiene e indica los que le faltan;
 endif
 
 ' ---------------- HU 5.1 ----------------
 |Usuario|
-:<b>HU 5.1</b> Abre "Lista de la compra";
+:<b>HU 5.1</b> Abre "Compra" (lista de la compra);
 |E6 · HexaHealth (Frontend + Backend)|
 :GET /api/menus/{userId}/shopping-list
-agrupa los alimentos del menú semanal
-y descuenta lo que ya hay en la despensa;
-if (¿Queda algo que comprar?) then (no, menú vacío)
-  :Muestra "Tu lista está vacía:
-  añade alimentos al menú";
+agrupa los alimentos del menú semanal con las veces
+que aparece cada uno (no descuenta la despensa)
+y suma los productos añadidos a mano;
+if (¿Hay algún producto en la lista?) then (no, menú vacío)
+  :Muestra "No hay alimentos en el menú semanal.";
 else (sí)
-  :Muestra la lista agrupada por alimento
-  con las veces que aparece en el menú;
+  :Muestra la lista ordenada por nombre, con las veces
+  que aparece cada alimento del menú ("2 veces");
 endif
 
 ' ---------------- HU 5.4 ----------------
@@ -123,29 +123,34 @@ endif
 :<b>HU 5.4</b> Añade productos a mano
 (p. ej. "papel de cocina");
 |E6 · HexaHealth (Frontend + Backend)|
-:Los añade a la lista como productos manuales;
+:Los añade a la lista como productos manuales
+(POST /api/menus/{userId}/shopping-list/items);
 
 ' ---------------- HU 5.2 ----------------
 |Usuario|
 :<b>HU 5.2</b> Marca o desmarca productos
 mientras hace la compra;
 |E6 · HexaHealth (Frontend + Backend)|
-:Los muestra tachados y guarda el estado;
+:Los muestra tachados y guarda el estado
+en mocks/mock_shopping_lists.json;
 
 ' ---------------- HU 5.3 ----------------
 |Usuario|
-:<b>HU 5.3</b> Pulsa "Compartir"
-y elige WhatsApp o Email;
+:<b>HU 5.3</b> Pulsa "Copiar y abrir WhatsApp"
+o "Copiar y abrir correo";
 |E6 · HexaHealth (Frontend + Backend)|
 if (¿Quedan productos sin tachar?) then (no)
-  :Avisa "No hay nada pendiente que compartir";
+  :Los dos botones aparecen desactivados con
+  "No hay productos pendientes que compartir";
   stop
 else (sí)
-  :Genera el texto con los productos pendientes
-  y abre wa.me/?text=... o mailto:...;
+  :Copia al portapapeles el texto con los productos pendientes
+  y abre https://wa.me/ (en una pestaña nueva) o
+  mailto:?subject=Lista%20de%20la%20compra;
 endif
 |Usuario|
-#LightGreen:Envía la lista desde su WhatsApp o su correo;
+#LightGreen:Pega la lista en el chat de WhatsApp o en el correo
+y la envía él mismo (la app no envía nada);
 stop
 
 legend right
