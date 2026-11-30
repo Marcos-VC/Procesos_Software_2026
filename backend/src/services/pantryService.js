@@ -5,6 +5,7 @@ import { normalizeText } from "../utils/text.js";
 import { findUser } from "./userService.js";
 
 const PANTRY_FILE = "mock_despensa.json";
+const RECIPES_FILE = "mock_recetas.json";
 
 const isPlainObject = (value) =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -111,3 +112,33 @@ export async function removePantryItem(userId, itemId) {
   });
 }
 
+// GET /api/pantry/:userId/recipes: recetas que usan algún producto de la despensa y son aptas para el perfil (HU 4.2).
+// Se descartan las que llevan un alérgeno del usuario o no encajan con su dieta (misma regla que el catálogo, HU 3.4)
+// y se ordenan por la proporción de ingredientes que ya tiene.
+export async function getRecipeSuggestions(userId) {
+  const { allergies, dietType } = (await findUser(userId)).medicalRestrictions;
+  const pantry = (await readJson(PANTRY_FILE)).filter((item) => item.userId === userId);
+  const owned = new Set(pantry.map((item) => normalizeText(item.name)));
+
+  return (await readJson(RECIPES_FILE))
+    .filter(
+      (recipe) =>
+        !recipe.allergens.some((allergen) => allergies.includes(allergen)) &&
+        recipe.suitableFor.includes(dietType),
+    )
+    .map(({ id, name, minutes, steps, ingredients }) => {
+      const detail = ingredients.map((ingredient) => ({
+        name: ingredient,
+        available: owned.has(normalizeText(ingredient)),
+      }));
+      const availableCount = detail.filter((ingredient) => ingredient.available).length;
+      return { id, name, minutes, steps, ingredients: detail, availableCount, totalCount: detail.length };
+    })
+    .filter((recipe) => recipe.availableCount > 0)
+    .sort(
+      (a, b) =>
+        b.availableCount / b.totalCount - a.availableCount / a.totalCount ||
+        b.availableCount - a.availableCount ||
+        a.name.localeCompare(b.name, "es"),
+    );
+}

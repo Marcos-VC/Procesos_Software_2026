@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api";
 import { PANTRY_UNITS, type PantryItem, type PantryUnit } from "../types";
 import { TrashIcon } from "./icons";
+import RecipeSuggestions from "./RecipeSuggestions";
 
 interface PantryManagerProps {
   userId: string;
@@ -271,6 +272,8 @@ function PantryManager({ userId }: PantryManagerProps) {
           </ul>
         )}
       </div>
+
+      <RecipeSuggestions userId={userId} items={items} />
     </div>
   );
 }

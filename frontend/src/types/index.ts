@@ -156,3 +156,21 @@ export interface NewPantryItem {
   unit: PantryUnit;
 }
 
+/** Ingrediente de una receta sugerida y si ya está en la despensa (HU 4.2). */
+export interface RecipeIngredient {
+  name: string;
+  available: boolean;
+}
+
+/** Receta sugerida a partir de la despensa (GET /api/pantry/:userId/recipes, HU 4.2). */
+export interface RecipeSuggestion {
+  /** UUID v4 */
+  id: string;
+  name: string;
+  minutes: number;
+  steps: string;
+  ingredients: RecipeIngredient[];
+  /** Ingredientes que el usuario ya tiene y total de la receta. */
+  availableCount: number;
+  totalCount: number;
+}
