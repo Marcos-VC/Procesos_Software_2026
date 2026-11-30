@@ -40,13 +40,13 @@ package "Frontend (React 19 + TS + Vite)" {
 package "Backend (Express 5 ESM · app.js monta /api y errorHandler)" {
   ' Cada funcionalidad = ruta → controller → service (nombres reales de backend/src)
   [Catálogo y alérgenos\nroutes/food.js → foodController → foodService\nGET /api/foods?search=&userId= (blocked/blockedBy)\nPOST /api/foods · GET /api/allergens] as FoodFeat
-  [Perfil nutricional (contrato con E1)\nroutes/user.js → userController → userService\nGET/PUT /api/users/{userId}/nutritional-profile\nPUT .../allergies · PUT .../diet-type\nfindUser(userId) lee el perfil en cada petición] as UserFeat #LightBlue
+  [Perfil nutricional (contrato con E1)\nroutes/user.js → userController → userService\nGET/PUT /api/users/{userId}/nutritional-profile\nPUT .../allergies · PUT .../diet-type\nfindUser(userId) lee el perfil en cada petición\nperfil incompleto → sin alergias y dieta omnívora] as UserFeat #LightBlue
   [Resumen diario (contrato con E2/E5)\nroutes/nutrition.js → nutritionController → nutritionService\nGET /api/nutrition/{userId}/daily-summary] as NutriFeat
   [Menús y favoritos\nroutes/menu.js → menuController → menuService\nGET/PUT /api/menus/{userId}\nGET/POST /api/menus/favorites\nPUT rechaza con 422 los alérgenos del perfil] as MenuFeat
   [Lista de la compra (HU 5.1 a 5.4)\nrutas en routes/menu.js → shoppingController → shoppingService\nGET /api/menus/{userId}/shopping-list\nPUT/POST/DELETE .../shopping-list/items] as ShopFeat #DCEDC8
   [Despensa y recetas (HU 4.1 y 4.2)\nroutes/pantry.js → pantryController → pantryService\nGET/POST /api/pantry/{userId}\nPUT/DELETE /api/pantry/{userId}/{itemId}\nGET /api/pantry/{userId}/recipes (HU 4.2)] as PantryFeat #DCEDC8
 
-  [503 · E1 no disponible\nmock_usuarios.json ilegible, vacío o corrupto:\nEl servicio de perfiles de usuario (Equipo 1) no está disponible.\nNo es un array: ... devolvió datos con un formato inválido.\nLa interfaz lo muestra en un aviso,\nsin botón Reintentar] as Err503 #Orange
+  [503 · E1 no disponible\nmock_usuarios.json ilegible, vacío o corrupto:\nEl servicio de perfiles de usuario (Equipo 1) no está disponible.\nNo es un array: ... devolvió datos con un formato inválido.\nLa interfaz lo muestra en un aviso] as Err503 #Orange
   [404 · Usuario no encontrado\n(array válido, por ejemplo vacío,\nsin ese userId)] as Err404 #FFE082
 
   [jsonStore.js\n(readJson / updateJson: escritura atómica,\ncola de escrituras, MOCKS_DIR)] as JsonStore

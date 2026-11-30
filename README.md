@@ -9,6 +9,7 @@ Marcos Vidal Castillo · Pablo Villaplana Rodríguez · Paula Sánchez Garduño 
 Los roles de Scrum Master y Product Owner rotan; cada sprint indica los suyos:
 - **Sprint 1:** Scrum Master: Marcos Vidal Castillo · Product Owner: Pablo Villaplana Rodríguez · Equipo de desarrollo: Paula Sánchez Garduño, Emiliano Sánchez Moreno, David Sebastián Sticea Covaciu, Raúl Tejada Merinero, Rubén Torres Rivero, Alessio Vecchio.
 - **Sprint 2:** Scrum Master: Emiliano Sánchez Moreno · Product Owner: Rubén Torres Rivero · Equipo de desarrollo: Marcos Vidal Castillo, Pablo Villaplana Rodríguez, Paula Sánchez Garduño, David Sebastián Sticea Covaciu, Raúl Tejada Merinero, Alessio Vecchio.
+- **Sprint 3:** Scrum Master: Paula Sánchez Garduño · Product Owner: David Sebastián Sticea Covaciu · Equipo de desarrollo: Marcos Vidal Castillo, Pablo Villaplana Rodríguez, Emiliano Sánchez Moreno, Raúl Tejada Merinero, Rubén Torres Rivero, Alessio Vecchio.
 
 ## Descripción del Módulo
 
@@ -17,7 +18,8 @@ Subsistema **E6** de la aplicación global "Healthy Life". Se encarga de:
 - Gestionar el catálogo de alimentos y sus valores nutricionales (macros).
 - Permitir la creación de menús semanales personalizados.
 - Aplicar reglas de bloqueo automático de ingredientes prohibidos según el perfil médico/alergias del usuario.
-- Generar listas de la compra automatizadas.
+- Llevar una despensa virtual y sugerir recetas con lo que ya hay en casa.
+- Generar listas de la compra automatizadas, marcarlas y compartirlas.
 
 ## Roadmap
 
@@ -27,11 +29,17 @@ Subsistema **E6** de la aplicación global "Healthy Life". Se encarga de:
 | [Sprint 2](docs/sprint2-readme.md) | Lógica de negocio y seguridad | HU 2.2 Configurar alergias (2) · HU 2.3 Preferencias dietéticas (2) · HU 3.2 Sumar calorías del menú (3) · HU 3.3 Guardar menú favorito (2) · HU 3.4 Motor de reglas para bloquear alimentos peligrosos (5) · HU 1.3 Administrador añade alimentos (3) |
 | [Sprint 3](docs/sprint3-readme.md) | Funciones extra y cierre | HU 4.1 Despensa virtual (3) · HU 4.2 Sugerencias de recetas según la despensa (5) · HU 5.1 Lista de la compra desde el menú (5) · HU 5.2 Marcar ingredientes de la lista (3) · HU 5.3 Compartir lista (WhatsApp/Email) (3) · HU 5.4 Añadir productos manuales a la lista (3) |
 
+Todas las historias de los tres Sprints están terminadas. Fuera del producto final (Won't have,
+justificado en el [Sprint 3](docs/sprint3-readme.md#fuera-del-producto-final-wont-have)): HU 6.1
+Exportar el plan en PDF (5) · HU 4.3 Notificaciones de caducidad de la despensa (5) · HU 6.2
+Escáner de código de barras (8).
+
 ## Enlaces de Interés
 
 - **Tablero Miro (Product Discovery & User Story Map):** [Healthy Life en Miro](https://miro.com/welcomeonboard/eC8vdlVYNEhXNmY2MkMwTEhFS2JGZ3lQZHptSWE1YzRXb1JzUlNoKzhkSHZ1SThwQkRJUVpyOXU0eTRQQVdoSUErNXZCM25LcW9wclJuZmZOZjFNb3RBVFhWSDVOTklMREU0R0R6TkUzMTg3cU5taXF2YkJDa3NBM0lMeWJreUNzVXVvMm53MW9OWFg5bkJoVXZxdFhRPT0hdjE=?share_link_id=302909706404)
 - **Tablero Jira (Sprint Backlog):** [Healthy Life en Jira](https://procesossoftware.atlassian.net/jira/software/projects/SCRUM/summary?atlOrigin=eyJpIjoiODQ6NjYwOTg5MmE3NDNkZmFhOGUzgzgzYjU3ZGIwNTkiLCJwIjoiaiJ9)
 - **Documentación API / Mocks:** en la carpeta [`/mocks`](mocks) de este repositorio.
+- **Diagramas** (flujo de la aplicación, bloqueo de alérgenos y proceso e integración del Sprint 3): en la carpeta [`/diagrams`](diagrams), con su fuente PlantUML y el PNG.
 
 ---
 

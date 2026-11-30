@@ -25,10 +25,10 @@ start
 (alergias, tipo de dieta, objetivo calórico);
 
 |E1 · Gestión de usuarios|
-#LightBlue:<b>[PUNTO DE INTEGRACIÓN]</b>
+:<b>[PUNTO DE INTEGRACIÓN]</b>
 GET /api/users/{userId}/nutritional-profile
 devuelve el JSON del perfil
-(hoy simulado en mocks/mock_usuarios.json);
+(hoy simulado en mocks/mock_usuarios.json); <<#LightBlue>>
 note right
   E6 no llama a la API real de E1:
   lee el mock local con el mismo contrato.
@@ -40,32 +40,32 @@ end note
 |E6 · HexaHealth (Frontend + Backend)|
 if (¿Llega un JSON legible\ncon formato válido?) then (sí)
 else (no)
-  #Orange:<b>Camino alternativo: falla</b>
+  :<b>Camino alternativo: falla</b>
   Fichero ilegible, vacío o corrupto → HTTP 503
   "El servicio de perfiles de usuario (Equipo 1) no está disponible."
-  Si no es un array → HTTP 503 "... devolvió datos con un formato inválido.";
+  Si no es un array → HTTP 503 "... devolvió datos con un formato inválido."; <<#Orange>>
   :La app muestra ese mensaje en un aviso. No hay botón "Reintentar":
   el perfil se queda en "Cargando..." y Menú, Despensa y Compra
   muestran el mismo error. Los datos de E6 (despensa, menú y lista)
   siguen intactos en sus ficheros, pero no se ven mientras E1 falle;
   |Usuario|
-  #Orange:Para volver a intentarlo tiene que recargar la página
-  (o volver a entrar en la pestaña Menú, Despensa o Compra);
+  :Para volver a intentarlo tiene que recargar la página
+  (o volver a entrar en la pestaña Menú, Despensa o Compra); <<#Orange>>
   stop
 endif
 |E6 · HexaHealth (Frontend + Backend)|
 
 if (¿El usuario aparece en el JSON?\n(p. ej. llega un array vacío)) then (no)
-  #Orange:<b>Camino alternativo: vacío</b>
+  :<b>Camino alternativo: vacío</b>
   HTTP 404 "Usuario no encontrado"
-  y la app muestra el error;
+  y la app muestra el error; <<#Orange>>
   stop
 elseif (¿Trae medicalRestrictions con\nallergies y dietType?) then (no, faltan campos)
-  #FFE082:<b>Camino alternativo: perfil incompleto</b>
+  :<b>Camino alternativo: perfil incompleto</b>
   findUser completa lo que falta con valores por defecto:
   allergies = [] · dietType = "omnivore".
   La app sigue funcionando, pero sin alergias
-  no se bloquea ningún alimento;
+  no se bloquea ningún alimento; <<#FFE082>>
 else (sí)
   :Usa las alergias y la dieta del perfil;
 endif
@@ -149,8 +149,8 @@ else (sí)
   mailto:?subject=Lista%20de%20la%20compra;
 endif
 |Usuario|
-#LightGreen:Pega la lista en el chat de WhatsApp o en el correo
-y la envía él mismo (la app no envía nada);
+:Pega la lista en el chat de WhatsApp o en el correo
+y la envía él mismo (la app no envía nada); <<#LightGreen>>
 stop
 
 legend right
