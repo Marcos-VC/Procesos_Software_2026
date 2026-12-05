@@ -40,6 +40,7 @@ Escáner de código de barras (8).
 - **Tablero Jira (Sprint Backlog):** [Healthy Life en Jira](https://procesossoftware.atlassian.net/jira/software/projects/SCRUM/summary?atlOrigin=eyJpIjoiODQ6NjYwOTg5MmE3NDNkZmFhOGUzgzgzYjU3ZGIwNTkiLCJwIjoiaiJ9)
 - **Documentación API / Mocks:** en la carpeta [`/mocks`](mocks) de este repositorio.
 - **Diagramas** (flujo de la aplicación, bloqueo de alérgenos y proceso e integración del Sprint 3): en la carpeta [`/diagrams`](diagrams), con su fuente PlantUML y el PNG.
+- **Acta de la retrospectiva final** (Sprints 1 a 3: mejora del Sprint 2, dinámica Sailboat y lecciones con la Curva de Rayleigh): [docs/retrospectiva-final.md](docs/retrospectiva-final.md).
 
 ---
 
